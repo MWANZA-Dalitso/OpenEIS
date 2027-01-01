@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.build-venv/
+build/
+dist/
+*.egg-info/
+selftest.txt
+OpenEIS_results/
+*.oeis
+# Instrument files used only for local tests (may hold unpublished data)
+tests/data/modulab/
+tests/data/mtz/
+tests/data/smart/

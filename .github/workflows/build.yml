@@ -1,0 +1,48 @@
+# Builds the Windows app on every push and attaches it to tagged releases.
+# Push this folder to a GitHub repository, then open the Actions tab and
+# download "OpenEIS-windows" from the latest run.
+name: build
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-desktop.txt pytest
+      - run: python -m pytest -q tests
+
+  windows:
+    needs: test
+    permissions:
+      contents: write      # lets the job attach the app to a tagged release
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-desktop.txt pyinstaller
+      - run: pyinstaller packaging/openeis.spec --noconfirm --clean
+      - name: Self-test the built app
+        run: |
+          $p = Start-Process dist/OpenEIS/OpenEIS.exe -ArgumentList '--selftest','selftest.txt' -Wait -PassThru
+          Get-Content selftest.txt
+          if ($p.ExitCode -ne 0) { exit 1 }
+      - name: Zip
+        run: Compress-Archive -Path dist/OpenEIS -DestinationPath OpenEIS-windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OpenEIS-windows
+          path: OpenEIS-windows.zip
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: OpenEIS-windows.zip

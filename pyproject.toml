@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "openeis"
+version = "0.4.2"
+description = "Impedance spectroscopy analysis: circuit fitting, Lin-KK, DRT, Arrhenius"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Dalitso Mwanza" }]
+requires-python = ">=3.9"
+dependencies = ["numpy>=1.24", "scipy>=1.11", "pandas>=2.0", "matplotlib>=3.7", "openpyxl>=3.1"]
+
+[project.optional-dependencies]
+desktop = ["PySide6>=6.6"]
+web = ["streamlit>=1.50"]
+mpr = ["galvani>=0.4"]
+test = ["pytest"]
+
+[project.scripts]
+openeis = "openeis.__main__:main"
+
+[project.gui-scripts]
+openeis-desktop = "openeis.desktop.main:run"
+
+[tool.setuptools]
+packages = ["openeis", "openeis.desktop"]
+
+[tool.setuptools.package-data]
+"openeis.desktop" = ["icon.png", "icon.ico", "fonts/*.ttf", "fonts/OFL.txt"]
